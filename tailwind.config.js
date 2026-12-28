@@ -14,7 +14,16 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['"Red Hat Text"', "system-ui", "sans-serif"],
+        display: ['"Red Hat Display"', '"Red Hat Text"', "system-ui", "sans-serif"],
+      },
       colors: {
+        cobalt: { DEFAULT: "#2346e0", deep: "#1a35b4", soft: "#c9d5ff" },
+        coral: { DEFAULT: "#d63b1f", bright: "#ff6a4d" },
+        teal: { DEFAULT: "#0b6e63" },
+        band: "hsl(var(--band))",
+        tint: "hsl(var(--tint))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -55,6 +64,7 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {
+        marquee: { to: { transform: "translateX(-50%)" } },
         "accordion-down": {
           from: { height: 0 },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -65,6 +75,7 @@ export default {
         },
       },
       animation: {
+        marquee: "marquee 38s linear infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },

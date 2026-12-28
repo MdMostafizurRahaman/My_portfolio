@@ -1,95 +1,100 @@
-import { motion } from "framer-motion";
-import { GraduationCap, Code, Trophy, Award, Download, Rocket } from "lucide-react";
-import SectionTitle from "@/components/ui/section-title.jsx";
-import { education, personalInfo } from "../data/portfolio-data.js";
+import { useEffect, useRef } from "react";
+import { animate, useInView, useReducedMotion } from "framer-motion";
+import { Code2, GraduationCap, Presentation, Satellite } from "lucide-react";
+import { cn } from "@/lib/utils.js";
+import Reveal from "@/components/ui/reveal.jsx";
+import Section, { SectionHeading } from "@/components/ui/section.jsx";
+import { education, focusAreas, personalInfo, stats } from "../data/portfolio-data.js";
+
+const focusStyles = {
+  teaching: { icon: Presentation, className: "bg-cobalt" },
+  engineering: { icon: Code2, className: "bg-teal" },
+  research: { icon: Satellite, className: "bg-coral" },
+};
+
+const format = (value) => Math.round(value).toLocaleString("en-US");
+
+function CountUp({ value, suffix }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!isInView || reduceMotion) return;
+    const controls = animate(0, value, {
+      duration: 1.4,
+      ease: "easeOut",
+      onUpdate: (latest) => {
+        if (ref.current) ref.current.textContent = format(latest) + suffix;
+      },
+    });
+    return () => controls.stop();
+  }, [isInView, reduceMotion, value, suffix]);
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {format(value) + suffix}
+    </span>
+  );
+}
 
 export default function AboutSection() {
   return (
-    <section id="about" className="py-20 bg-white dark:bg-gray-900">
-      <div className="container mx-auto px-4">
-        <SectionTitle title="About" highlight="Me" />
-        
-        <div className="grid md:grid-cols-2 gap-16 items-center">
-          <motion.div 
-            className="bg-gradient-to-br from-primary/80 to-accent/80 p-1 rounded-xl shadow-xl"
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className="bg-white dark:bg-gray-800 p-8 rounded-lg space-y-6">
-              <div className="flex items-center mb-6">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mr-4">
-                  <GraduationCap className="text-primary text-xl" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-xl font-poppins">Education</h3>
-                </div>
-              </div>
-              
-              <div className="space-y-4">
-                {education.map((item) => (
-                  <div key={item.id} className="pl-4 border-l-2 border-primary space-y-1">
-                    <p className="font-semibold">{item.degree}</p>
-                    <p>{item.institution}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">{item.duration}</p>
-                    {item.location && <p className="text-sm text-gray-500 dark:text-gray-400">{item.location}</p>}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-          
-          <motion.div 
-            className="space-y-6"
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <h3 className="text-2xl font-poppins font-bold">Software Engineer & AI/ML Builder</h3>
-            
-            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-              {personalInfo.about}
-            </p>
-            
-            <div className="space-y-4">
-              <div className="flex items-start">
-                <div className="text-primary mr-4"><Rocket /></div>
-                <div>
-                  <p className="font-medium">Built AI-powered platforms and full-stack products for healthcare, policy intelligence, and research workflows.</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="text-primary mr-4"><Trophy /></div>
-                <div>
-                  <p className="font-medium">Achieved 2nd Runner-Up at the Industrial Responsible AI Summit, MIST for PrescribeCorrect.</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="text-primary mr-4"><Award /></div>
-                <div>
-                  <p className="font-medium">Participated in 50+ contests and solved 600+ problems across leading competitive programming platforms.</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="pt-4">
-              <a 
-                href={personalInfo.resumeUrl} 
-                className="inline-flex items-center bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-lg font-medium transition-all"
-                target="_blank"
-                rel="noopener noreferrer"
-                download
-              >
-                <Download className="mr-2 h-4 w-4" /> Download CV
-              </a>
-            </div>
-          </motion.div>
+    <Section id="about" bare>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
+        <div>
+          <SectionHeading id="about" title="About me" className="mb-7" />
+          <Reveal className="space-y-5 text-lg leading-relaxed sm:text-xl sm:leading-relaxed">
+            {personalInfo.about.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </Reveal>
         </div>
+
+        <Reveal delay={0.1} className="relative flex min-h-64 flex-col justify-end overflow-hidden rounded-3xl bg-tint p-8">
+          <GraduationCap
+            aria-hidden="true"
+            strokeWidth={1.25}
+            className="absolute -right-8 -top-10 h-60 w-60 text-primary opacity-25"
+          />
+          <h3 className="sr-only">Education</h3>
+          {education.map((item) => (
+            <div key={item.id} className="relative">
+              <p className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{item.degree}</p>
+              <p className="mt-2 text-lg font-medium">{item.institution}</p>
+              <p className="mt-1 text-muted-foreground">{item.duration}</p>
+            </div>
+          ))}
+        </Reveal>
       </div>
-    </section>
+
+      <div className="mt-14 grid gap-5 md:grid-cols-3">
+        {focusAreas.map((area, index) => {
+          const { icon: Icon, className } = focusStyles[area.id];
+          return (
+            <Reveal
+              key={area.id}
+              delay={index * 0.1}
+              className={cn("relative overflow-hidden rounded-3xl p-8 pb-9 text-white", className)}
+            >
+              <Icon aria-hidden="true" strokeWidth={1} className="absolute -bottom-6 -right-5 h-36 w-36 text-white opacity-30" />
+              <h3 className="relative text-3xl font-extrabold">{area.title}</h3>
+              <p className="relative mt-3 max-w-[34ch] pb-28 leading-relaxed">{area.description}</p>
+            </Reveal>
+          );
+        })}
+      </div>
+
+      <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+        {stats.map((stat, index) => (
+          <Reveal key={stat.label} delay={index * 0.08} className="flex flex-col-reverse justify-end">
+            <dt className="mt-2 max-w-[24ch] leading-snug text-muted-foreground">{stat.label}</dt>
+            <dd className="font-display text-4xl font-black tracking-tight text-primary sm:text-6xl">
+              <CountUp value={stat.value} suffix={stat.suffix} />
+            </dd>
+          </Reveal>
+        ))}
+      </dl>
+    </Section>
   );
 }

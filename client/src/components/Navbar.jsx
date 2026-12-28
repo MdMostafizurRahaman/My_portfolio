@@ -1,168 +1,126 @@
-import { useState, useEffect } from "react";
-import { Link } from "wouter";
-import { FiSun, FiMoon, FiMenu, FiX } from "react-icons/fi";
-import { personalInfo } from "../data/portfolio-data.js";
+import { useEffect, useState } from "react";
+import { FileText, Menu, Moon, Sun, X } from "lucide-react";
+import { cn } from "@/lib/utils.js";
+import { personalInfo, sections } from "../data/portfolio-data.js";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrollPosition, setScrollPosition] = useState(0);
-  const [activeSection, setActiveSection] = useState("home");
-  const [theme, setTheme] = useState("light");
-
-  const navigationItems = [
-    { id: "home", label: "Home" },
-    { id: "about", label: "About" },
-    { id: "skills", label: "Skills" },
-    { id: "projects", label: "Projects" },
-    { id: "experience", label: "Experience" },
-    { id: "github", label: "GitHub" },
-    { id: "contact", label: "Contact" },
-  ];
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("theme") || "light";
-    setTheme(savedTheme);
-    document.documentElement.classList.toggle("dark", savedTheme === "dark");
-  }, []);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState(null);
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
 
   const toggleTheme = () => {
-    const newTheme = theme === "light" ? "dark" : "light";
-    setTheme(newTheme);
-    localStorage.setItem("theme", newTheme);
-    document.documentElement.classList.toggle("dark", newTheme === "dark");
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("theme", next ? "dark" : "light");
   };
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrollPosition(window.scrollY);
-
-      const sections = ["home", "about", "skills", "projects", "experience", "github", "contact"];
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 110 && rect.bottom >= 110) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const scrollToSection = (sectionId) => {
-    const section = document.getElementById(sectionId);
-    if (section) {
-      window.scrollTo({
-        top: section.offsetTop - 90,
-        behavior: "smooth",
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const passed = sections.filter(({ id }) => {
+        const element = document.getElementById(id);
+        return element && element.getBoundingClientRect().top <= 140;
       });
-      setIsOpen(false);
-    }
-  };
+      setActiveSection((atBottom ? sections.at(-1) : passed.at(-1))?.id ?? null);
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeOnEscape = (e) => e.key === "Escape" && setIsOpen(false);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isOpen]);
+
+  // Over the hero the bar is transparent with white text; after that it is a solid surface.
+  const overHero = !isScrolled && !isOpen;
+  const iconButton = cn(
+    "inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors",
+    overHero ? "text-white hover:bg-white/15" : "hover:bg-secondary"
+  );
 
   return (
-    <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrollPosition > 20
-            ? "border-b border-slate-200/80 bg-white/80 py-2 shadow-[0_10px_40px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/80"
-            : "bg-transparent py-4"
-        }`}
-      >
-        <div className="container mx-auto px-4 sm:px-6">
-          <nav className="flex items-center justify-between">
-            <Link href="/">
-              <span className="flex items-center gap-3 cursor-pointer">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-blue-500 text-sm font-semibold text-white shadow-lg shadow-purple-500/20">
-                  MR
-                </span>
-                <span className="text-lg font-semibold text-slate-900 dark:text-white">
-                  {personalInfo.name.split(" ")[1] || "Mostafizur"}
-                </span>
-              </span>
-            </Link>
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300",
+        overHero ? "on-color text-white" : "bg-background shadow-[0_1px_0_hsl(var(--border)),0_12px_32px_-20px_rgb(13_24_54/0.45)]"
+      )}
+    >
+      <nav aria-label="Main" className="mx-auto flex h-[4.5rem] max-w-[77.5rem] items-center justify-between gap-4 px-5 sm:px-8">
+        <a href="#home" className="whitespace-nowrap font-display text-lg font-extrabold tracking-tight">
+          {personalInfo.shortName}
+        </a>
 
-            <div className="hidden lg:flex items-center gap-2 xl:gap-3">
-              <ul className="flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-2 py-2 shadow-sm backdrop-blur dark:border-slate-700/70 dark:bg-slate-800/70">
-                {navigationItems.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      onClick={() => scrollToSection(item.id)}
-                      className={`rounded-full px-3 py-2 text-sm font-medium transition-all ${
-                        activeSection === item.id
-                          ? "bg-gradient-to-r from-purple-600 to-blue-500 text-white shadow-md"
-                          : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+        <div className="flex items-center gap-1.5">
+          <ul className="mr-2 hidden items-center gap-0.5 lg:flex">
+            {sections.map(({ id, label }) => {
+              const isActive = activeSection === id;
+              return (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    aria-current={isActive ? "true" : undefined}
+                    className={cn(
+                      "block rounded-full px-3.5 py-2 text-[0.9375rem] font-medium transition-colors",
+                      overHero && "text-white/85 hover:bg-white/15 hover:text-white",
+                      !overHero && (isActive ? "bg-secondary text-primary" : "text-muted-foreground hover:text-foreground")
+                    )}
+                  >
+                    {label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
 
-              <button
-                onClick={toggleTheme}
-                className="ml-2 rounded-full border border-slate-200 bg-white p-2.5 text-slate-700 shadow-sm transition hover:border-purple-300 hover:text-purple-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                aria-label="Toggle theme"
-              >
-                {theme === "light" ? <FiMoon size={18} /> : <FiSun size={18} />}
-              </button>
-            </div>
+          <button type="button" onClick={toggleTheme} className={iconButton} aria-label={isDark ? "Use light theme" : "Use dark theme"}>
+            {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </button>
 
-            <div className="flex items-center gap-3 lg:hidden">
-              <button
-                onClick={toggleTheme}
-                className="rounded-full border border-slate-200 bg-white p-2.5 text-slate-700 shadow-sm transition hover:border-purple-300 hover:text-purple-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                aria-label="Toggle theme"
-              >
-                {theme === "light" ? <FiMoon size={18} /> : <FiSun size={18} />}
-              </button>
+          <a
+            href={personalInfo.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "hidden h-11 items-center gap-2 rounded-full px-5 text-[0.9375rem] font-semibold transition-colors sm:inline-flex",
+              overHero ? "bg-white text-cobalt hover:bg-cobalt-soft" : "bg-cobalt text-white hover:bg-cobalt-deep"
+            )}
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            View CV
+          </a>
 
-              <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="rounded-full bg-gradient-to-r from-purple-600 to-blue-500 p-2.5 text-white shadow-lg shadow-purple-500/20"
-                aria-label="Toggle menu"
-              >
-                {isOpen ? <FiX size={20} /> : <FiMenu size={20} />}
-              </button>
-            </div>
-          </nav>
+          <button
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            className={cn(iconButton, "lg:hidden")}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            aria-controls="mobile-menu"
+          >
+            {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
-      </header>
+      </nav>
 
       {isOpen && (
-        <div className="fixed inset-0 top-16 z-40 overflow-y-auto bg-white/95 pt-4 backdrop-blur dark:bg-slate-900/95 lg:hidden">
-          <div className="container mx-auto space-y-2 px-4 py-6">
-            {navigationItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className={`w-full rounded-2xl px-4 py-3 text-left text-base font-medium transition-all ${
-                  activeSection === item.id
-                    ? "bg-gradient-to-r from-purple-600 to-blue-500 text-white"
-                    : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <ul id="mobile-menu" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t px-5 pb-6 pt-2 sm:px-8 lg:hidden">
+          {sections.map(({ id, label }) => (
+            <li key={id} className="border-b last:border-0">
+              <a href={`#${id}`} onClick={() => setIsOpen(false)} className="block py-3.5 font-display text-xl font-bold">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
       )}
-    </>
+    </header>
   );
 }

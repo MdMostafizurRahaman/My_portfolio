@@ -1,20 +1,20 @@
 # Md Mostafizur Rahaman — Portfolio
 
-A modern, responsive portfolio website for Md Mostafizur Rahaman, a Software Engineer and AI/ML developer from Dhaka, Bangladesh. Built with React, Vite, and Tailwind CSS.
+A modern, responsive portfolio website for Md Mostafizur Rahaman, Lecturer in Software Engineering at Daffodil International University. Built with React, Vite, and Tailwind CSS.
 
 ## Features
 
 - **Responsive design** — optimized for mobile, tablet, and desktop
 - **Dark / light mode** — persisted preference via `localStorage`
-- **Live GitHub data** — repositories, stars, and top projects fetched from the GitHub API
-- **Animated sections** — scroll-triggered reveals with `framer-motion`
+- **Animated sections** — entrance, count-up, timeline, and stacking project panels with `framer-motion`, off when the visitor prefers reduced motion
+- **CV-driven content** — experience, projects, training, awards, and skills follow the downloadable CV
 - **Contact form** — EmailJS integration (fallback to direct email when not configured)
 - **SEO-ready** — meta description, Open Graph, and favicon included
 - **Accessibility-minded** — semantic markup, aria labels, and reduced-motion support
 
 ## Tech Stack
 
-- **Frontend:** React 18, Vite 5, Tailwind CSS 3, Framer Motion, lucide-react, wouter
+- **Frontend:** React 18, Vite 5, Tailwind CSS 3, Framer Motion, lucide-react, react-icons, wouter
 - **Tooling:** TypeScript-compatible JSX, PostCSS, esbuild
 
 ## Getting Started
@@ -53,13 +53,13 @@ The EmailJS template should expose the parameters `from_name`, `reply_to`, and `
 
 ## Customizing Content
 
-All personal data (about, experience, projects, skills, achievements, and links) lives in a single file:
+All personal data (about, experience, projects, training, awards, skills, and links) lives in a single file:
 
 ```
 client/src/data/portfolio-data.js
 ```
 
-Update it to keep the portfolio current without touching any component code.
+Update it to keep the portfolio current without touching any component code. When the CV changes, also replace `client/public/Mostafizur_resume/Mostafizur_resume.pdf`.
 
 ## License
 

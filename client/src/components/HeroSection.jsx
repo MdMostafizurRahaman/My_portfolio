@@ -1,127 +1,198 @@
-import { motion } from "framer-motion";
-import { Github, Linkedin, Mail } from "lucide-react";
-import Typewriter from "@/components/ui/typewriter.jsx";
-import { scrollToElement } from "../lib/utils";
-import { personalInfo } from "../data/portfolio-data.js";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Download, Github, GraduationCap, Linkedin, Mail, Trophy } from "lucide-react";
+import { affiliations, personalInfo } from "../data/portfolio-data.js";
 
-const highlights = ["Full-stack products", "AI-powered systems", "Cloud deployment", "Research-driven engineering"];
-const roles = ["Full-Stack Developer", "AI/ML Developer", "Research Engineer", "Competitive Programmer"];
+const ease = [0.22, 1, 0.36, 1];
+const rise = (delay) => ({
+  initial: { opacity: 0, y: 32 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.8, delay, ease },
+});
 
-const quickStats = [
-  { label: "Experience", value: "3+ years" },
-  { label: "Projects", value: "7+ shipped" },
-  { label: "Contests", value: "50+" },
-  { label: "Problem Solves", value: "600+" },
-];
+function RotatingPhrase({ phrases }) {
+  const [index, setIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const timer = setInterval(() => setIndex((i) => (i + 1) % phrases.length), 2600);
+    return () => clearInterval(timer);
+  }, [phrases.length, reduceMotion]);
+
+  return (
+    <>
+      <span className="sr-only">{phrases.join(", ")}</span>
+      <span aria-hidden="true" className="relative inline-grid overflow-hidden align-bottom">
+        <AnimatePresence initial={false}>
+          <motion.span
+            key={phrases[index]}
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "-100%" }}
+            transition={{ duration: 0.55, ease }}
+            className="whitespace-nowrap [grid-area:1/1]"
+          >
+            {phrases[index]}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    </>
+  );
+}
+
+function Badge({ icon: Icon, title, detail, delay, className }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.85 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.6, delay, ease }}
+      className={`absolute z-20 flex items-center gap-3 rounded-2xl bg-white py-3 pl-3 pr-5 text-[#0d1836] shadow-[0_24px_48px_-16px_rgb(6_14_48/0.6)] ${className}`}
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-coral text-white">
+        <Icon className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <span className="leading-tight">
+        <span className="block font-display font-extrabold">{title}</span>
+        <span className="block text-sm text-[#4a5578]">{detail}</span>
+      </span>
+    </motion.div>
+  );
+}
+
+function AffiliationStrip() {
+  const row = (hidden) => (
+    <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
+      {affiliations.map((name) => (
+        <li key={name} className="whitespace-nowrap px-7 font-display text-lg font-bold text-white/90 sm:px-9">
+          {name}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div className="relative z-10 bg-[#0d1836]">
+      <div className="flex overflow-hidden py-6 motion-reduce:flex-wrap [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+        <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
+          {row(false)}
+          {row(true)}
+          {row(true)}
+          {row(true)}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function HeroSection() {
   return (
-    <section id="home" className="relative overflow-hidden min-h-screen px-4 py-24 sm:px-6 lg:px-8">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(168,85,247,0.18),_transparent_32%),radial-gradient(circle_at_85%_15%,_rgba(59,130,246,0.16),_transparent_28%),linear-gradient(135deg,_rgba(250,245,255,0.95),_rgba(239,246,255,0.96))] dark:bg-[radial-gradient(circle_at_top_left,_rgba(147,51,234,0.22),_transparent_30%),radial-gradient(circle_at_80%_10%,_rgba(59,130,246,0.18),_transparent_25%),linear-gradient(135deg,_rgba(15,23,42,0.98),_rgba(30,41,59,0.95))]" />
-      <div className="absolute left-[-8rem] top-[-6rem] -z-10 h-64 w-64 rounded-full bg-purple-400/20 blur-3xl" />
-      <div className="absolute bottom-[-4rem] right-[-4rem] -z-10 h-72 w-72 rounded-full bg-blue-400/20 blur-3xl" />
+    <section id="home" className="on-color relative overflow-hidden bg-cobalt text-white">
+      {/* Rings centred behind the portrait */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1000 1000"
+        className="pointer-events-none absolute -bottom-[22rem] left-1/2 h-[70rem] w-[70rem] -translate-x-1/2 lg:-right-[16rem] lg:left-auto lg:translate-x-0"
+      >
+        {[490, 410, 330].map((r, i) => (
+          <circle key={r} cx="500" cy="500" r={r} fill="#1a35b4" fillOpacity={0.28 + i * 0.12} />
+        ))}
+      </svg>
 
-      <div className="container mx-auto flex min-h-[calc(100vh-6rem)] items-center">
-        <div className="grid w-full items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-2xl"
+      <div className="relative mx-auto grid max-w-[77.5rem] px-5 pt-28 sm:px-8 lg:min-h-[min(48rem,calc(100svh-4.75rem))] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-6 lg:pt-[4.5rem]">
+        <div className="relative z-10 lg:self-center lg:py-12">
+          <motion.h1
+            {...rise(0.05)}
+            className="text-[clamp(2.75rem,7.2vw,6rem)] font-black leading-[0.95] tracking-[-0.035em]"
           >
-            <div className="mb-6 inline-flex items-center rounded-full border border-purple-200/80 bg-white/70 px-4 py-2 text-sm font-medium text-purple-700 shadow-sm backdrop-blur dark:border-purple-900/40 dark:bg-slate-900/60 dark:text-purple-300">
-              <span className="mr-2 h-2.5 w-2.5 rounded-full bg-emerald-500" />
-              Available for software engineering and AI product roles
-            </div>
+            {personalInfo.name}
+          </motion.h1>
 
-            <h1 className="text-4xl font-black tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
-              {personalInfo.name}
-            </h1>
-
-            <p className="mt-4 text-xl font-semibold text-slate-700 sm:text-2xl dark:text-slate-300">
-              {personalInfo.title}
+          <motion.div {...rise(0.18)} className="mt-7 text-balance font-display text-xl font-bold leading-snug sm:text-[1.75rem]">
+            <p>
+              {personalInfo.title}, {personalInfo.affiliationShort}
             </p>
-
-            <p className="mt-4 text-base font-medium text-slate-600 sm:text-lg dark:text-slate-400">
-              Crafting{" "}
-              <Typewriter
-                words={roles}
-                className="text-purple-600 dark:text-purple-400 font-semibold"
-              />
+            <p className="text-cobalt-soft">
+              Building <RotatingPhrase phrases={personalInfo.building} />
             </p>
+          </motion.div>
 
-            <p className="mt-6 text-lg leading-8 text-slate-600 dark:text-slate-400">
-              {personalInfo.about}
-            </p>
+          <motion.p {...rise(0.3)} className="mt-6 max-w-lg text-lg leading-relaxed text-white/90">
+            {personalInfo.intro}
+          </motion.p>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {highlights.map((item) => (
-                <span key={item} className="rounded-full border border-slate-200 bg-white/70 px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
-                  {item}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button
-                onClick={() => scrollToElement("contact")}
-                className="rounded-full bg-gradient-to-r from-purple-600 to-blue-500 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:-translate-y-0.5"
+          <motion.div {...rise(0.42)} className="mt-9 flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <a
+              href={personalInfo.resumeUrl}
+              download={personalInfo.resumeFileName}
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 sm:h-14 sm:gap-2.5 sm:px-7 font-semibold text-cobalt transition-transform hover:-translate-y-0.5"
+            >
+              <Download className="h-5 w-5" aria-hidden="true" />
+              Download CV
+            </a>
+            <a
+              href="#contact"
+              className="inline-flex h-12 items-center gap-2 rounded-full border-2 border-white/60 px-5 sm:h-14 sm:gap-2.5 sm:px-7 font-semibold transition-colors hover:border-white hover:bg-white/10"
+            >
+              <Mail className="h-5 w-5" aria-hidden="true" />
+              Contact me
+            </a>
+            <span className="flex gap-1">
+              <a
+                href={`https://github.com/${personalInfo.github}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub profile"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors hover:bg-white/15"
               >
-                Contact Me
-              </button>
-              <button
-                onClick={() => scrollToElement("projects")}
-                className="rounded-full border border-slate-300 bg-white/80 px-7 py-3 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-purple-300 hover:text-purple-600 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200"
-              >
-                Explore Projects
-              </button>
-            </div>
-
-            <div className="mt-8 flex items-center gap-4">
-              <a href={`https://github.com/${personalInfo.github}`} target="_blank" rel="noopener noreferrer" className="text-2xl text-slate-600 transition hover:text-purple-600 dark:text-slate-300 dark:hover:text-purple-400" title="GitHub">
                 <Github className="h-6 w-6" />
               </a>
-              <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="text-2xl text-slate-600 transition hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400" title="LinkedIn">
+              <a
+                href={personalInfo.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn profile"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors hover:bg-white/15"
+              >
                 <Linkedin className="h-6 w-6" />
               </a>
-              <a href={`mailto:${personalInfo.email}`} className="text-2xl text-slate-600 transition hover:text-purple-600 dark:text-slate-300 dark:hover:text-purple-400" title="Email">
-                <Mail className="h-6 w-6" />
-              </a>
-            </div>
+            </span>
           </motion.div>
+        </div>
 
+        <div className="relative mx-auto mt-10 h-[25rem] w-full max-w-[27rem] sm:h-[32rem] lg:mt-0 lg:h-auto lg:max-w-none">
           <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="mx-auto w-full max-w-lg"
-          >
-            <div className="rounded-[2rem] border border-white/70 bg-white/70 p-4 shadow-[0_30px_80px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-900/70">
-              <div className="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-gradient-to-br from-purple-600 via-violet-600 to-blue-500 p-1 dark:border-slate-700">
-                <div className="rounded-[calc(1.5rem-1px)] bg-white p-3 dark:bg-slate-900">
-                  <img src={personalInfo.profileImage} alt={personalInfo.name} className="h-[360px] w-full rounded-[1.25rem] object-cover object-top" />
-                </div>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                {quickStats.map((stat) => (
-                  <div key={stat.label} className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 text-center dark:border-slate-700 dark:bg-slate-800/70">
-                    <p className="text-lg font-semibold text-slate-900 dark:text-white">{stat.value}</p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">{stat.label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
+            aria-hidden="true"
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.9, delay: 0.1, ease }}
+            className="absolute inset-x-0 bottom-0 mx-auto h-[82%] w-[84%] origin-bottom rounded-t-full bg-coral-bright lg:w-[88%]"
+          />
+          <motion.img
+            initial={{ opacity: 0, y: 60 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.25, ease }}
+            src={personalInfo.profileImage}
+            alt={personalInfo.profileImageAlt}
+            className="absolute inset-x-0 bottom-0 z-10 mx-auto h-[96%] w-auto max-w-none lg:h-[90%]"
+          />
+          <Badge
+            icon={Trophy}
+            title="2nd Runner-Up"
+            detail="Responsible AI Summit 2026"
+            delay={0.9}
+            className="bottom-[34%] left-0 hidden sm:flex lg:-left-10"
+          />
+          <Badge
+            icon={GraduationCap}
+            title="BSc, Software Engineering"
+            detail="University of Dhaka"
+            delay={1.05}
+            className="bottom-6 right-0 max-sm:inset-x-0 max-sm:mx-auto max-sm:w-max lg:-right-4"
+          />
         </div>
       </div>
 
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
-        <button onClick={() => scrollToElement("about")} className="flex flex-col items-center text-sm font-medium text-slate-600 transition hover:text-purple-600 dark:text-slate-400 dark:hover:text-purple-400">
-          <span className="mb-2 text-2xl">↓</span>
-          <span>Scroll Down</span>
-        </button>
-      </div>
+      <AffiliationStrip />
     </section>
   );
 }

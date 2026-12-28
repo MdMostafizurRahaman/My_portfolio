@@ -16,6 +16,7 @@ export function useContactForm() {
     error: null
   });
 
+  // Resolves to true once the message is handed off, false if sending failed.
   const submitContact = async (data) => {
     // If EmailJS is not configured, open the visitor's mail client with the
     // message pre-filled so the form still delivers the message.
@@ -24,7 +25,7 @@ export function useContactForm() {
       const body = encodeURIComponent(`Name: ${data.name}\nEmail: ${data.email}\n\n${data.message}`);
       window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
       setStatus({ isSubmitting: false, isSuccess: true, isError: false, error: null, viaMailto: true });
-      return;
+      return true;
     }
 
     setStatus({ isSubmitting: true, isSuccess: false, isError: false, error: null, viaMailto: false });
@@ -39,6 +40,7 @@ export function useContactForm() {
       await emailjs.send(serviceId, templateId, templateParams, publicKey);
 
       setStatus({ isSubmitting: false, isSuccess: true, isError: false, error: null, viaMailto: false });
+      return true;
     } catch (error) {
       console.error('Failed to send email:', error);
       setStatus({
@@ -48,6 +50,7 @@ export function useContactForm() {
         error: "Failed to send message. Please try again or contact directly via email.",
         viaMailto: false
       });
+      return false;
     }
   };
 
