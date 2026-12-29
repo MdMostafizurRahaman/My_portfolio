@@ -59,7 +59,7 @@ export default function Navbar() {
         </a>
 
         <div className="flex items-center gap-1.5">
-          <ul className="mr-2 hidden items-center gap-0.5 lg:flex">
+          <ul className="mr-2 hidden items-center gap-0.5 xl:flex">
             {sections.map(({ id, label }) => {
               const isActive = activeSection === id;
               return (
@@ -68,7 +68,7 @@ export default function Navbar() {
                     href={`#${id}`}
                     aria-current={isActive ? "true" : undefined}
                     className={cn(
-                      "block rounded-full px-3.5 py-2 text-[0.9375rem] font-medium transition-colors",
+                      "block rounded-full px-3 py-2 text-[0.9375rem] font-medium transition-colors",
                       overHero && "text-white/85 hover:bg-white/15 hover:text-white",
                       !overHero && (isActive ? "bg-secondary text-primary" : "text-muted-foreground hover:text-foreground")
                     )}
@@ -100,7 +100,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className={cn(iconButton, "lg:hidden")}
+            className={cn(iconButton, "xl:hidden")}
             aria-label={isOpen ? "Close menu" : "Open menu"}
             aria-expanded={isOpen}
             aria-controls="mobile-menu"
@@ -111,7 +111,7 @@ export default function Navbar() {
       </nav>
 
       {isOpen && (
-        <ul id="mobile-menu" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t px-5 pb-6 pt-2 sm:px-8 lg:hidden">
+        <ul id="mobile-menu" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t px-5 pb-6 pt-2 sm:px-8 xl:hidden">
           {sections.map(({ id, label }) => (
             <li key={id} className="border-b last:border-0">
               <a href={`#${id}`} onClick={() => setIsOpen(false)} className="block py-3.5 font-display text-xl font-bold">

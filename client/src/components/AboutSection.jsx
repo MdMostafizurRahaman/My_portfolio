@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react";
 import { animate, useInView, useReducedMotion } from "framer-motion";
-import { Code2, GraduationCap, Presentation, Satellite } from "lucide-react";
+import { Code2, Satellite } from "lucide-react";
 import { cn } from "@/lib/utils.js";
 import Reveal from "@/components/ui/reveal.jsx";
 import Section, { SectionHeading } from "@/components/ui/section.jsx";
 import { education, focusAreas, personalInfo, stats } from "../data/portfolio-data.js";
 
 const focusStyles = {
-  teaching: { icon: Presentation, className: "bg-cobalt" },
+
   engineering: { icon: Code2, className: "bg-teal" },
   research: { icon: Satellite, className: "bg-coral" },
 };
@@ -51,13 +51,14 @@ export default function AboutSection() {
           </Reveal>
         </div>
 
-        <Reveal delay={0.1} className="relative flex min-h-64 flex-col justify-end overflow-hidden rounded-3xl bg-tint p-8">
-          <GraduationCap
-            aria-hidden="true"
-            strokeWidth={1.25}
-            className="absolute -right-8 -top-10 h-60 w-60 text-primary opacity-25"
-          />
-          <h3 className="sr-only">Education</h3>
+        <Reveal delay={0.1} className="flex min-h-64 flex-col justify-between gap-8 rounded-3xl border bg-gradient-to-br from-card to-muted p-6 shadow-sm sm:p-8">
+          <div className="flex items-center gap-4">
+            <div className="grid h-20 w-20 place-items-center rounded-2xl border bg-white">
+              <img src="/img/du.png" alt="" width="80" height="60" />
+            </div>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Education</h3>
+          </div>
+
           {education.map((item) => (
             <div key={item.id} className="relative">
               <p className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">{item.degree}</p>
@@ -70,6 +71,20 @@ export default function AboutSection() {
 
       <div className="mt-14 grid gap-5 md:grid-cols-3">
         {focusAreas.map((area, index) => {
+          if (area.id === "teaching") {
+            return (
+              <Reveal key={area.id} delay={index * 0.1} className="flex flex-col rounded-3xl border bg-gradient-to-br from-card to-muted p-6 shadow-sm sm:p-8">
+                <h3 className="text-3xl font-extrabold">{area.title}</h3>
+                <p className="mt-3 max-w-[34ch] leading-relaxed text-muted-foreground">{area.description}</p>
+                <div className="mt-auto pt-7">
+                  <div className="inline-flex max-w-full flex-wrap items-center gap-3 rounded-xl border bg-white px-3 py-2">
+                    <img src="/img/diu.svg" alt="Daffodil International University" className="w-32 max-w-full" />
+                    <img src="/img/du.png" alt="University of Dhaka" width="56" height="42" className="border-l border-slate-200" />
+                  </div>
+                </div>
+              </Reveal>
+            );
+          }
           const { icon: Icon, className } = focusStyles[area.id];
           return (
             <Reveal

@@ -74,6 +74,7 @@ export const experience = [
   {
     id: 1,
     icon: "lecture",
+    logo: "/img/diu.svg",
     role: "Lecturer, Department of Software Engineering",
     company: "Daffodil International University (DIU)",
     duration: "Nov 2026 – Present",
@@ -85,6 +86,7 @@ export const experience = [
   {
     id: 2,
     icon: "satellite",
+    logo: "/img/bids.png",
     role: "Research Assistant",
     company: "Bangladesh Institute of Development Studies (BIDS)",
     duration: "May 2026 – Jun 2026",
@@ -95,6 +97,7 @@ export const experience = [
   {
     id: 3,
     icon: "code",
+    logo: "/img/du.png",
     role: "Python & Microsoft Office Instructor",
     company: "Short Course, IIT, University of Dhaka",
     duration: "Apr 2026 – Present",
@@ -106,6 +109,7 @@ export const experience = [
   {
     id: 4,
     icon: "message",
+    logo: "/img/royal.webp",
     role: "Software Developer",
     company: "The Royal Scientific Publications",
     duration: "2025 – Present",
@@ -117,6 +121,7 @@ export const experience = [
   {
     id: 5,
     icon: "globe",
+    logo: "/img/aramco.png",
     role: "Software Engineering Intern",
     company: "Aramco (SYNC Project, Ithra)",
     duration: "Mar 2025 – Aug 2025",
@@ -127,6 +132,7 @@ export const experience = [
   {
     id: 6,
     icon: "database",
+    logo: "/img/du.png",
     role: "ICT & Database Management Associate",
     company: "SPSU, University of Dhaka",
     duration: "May 2024 – Mar 2025",
@@ -137,6 +143,7 @@ export const experience = [
   {
     id: 7,
     icon: "pen",
+    logo: "/img/udvash.png",
     role: "Teaching & Content Development",
     company: "Udvash & Roots Edu",
     duration: "Mar 2022 – Present",
@@ -340,6 +347,7 @@ export const competitiveProgramming = {
 
 export const sections = [
   { id: "about", label: "About" },
+  { id: "research", label: "Research" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
   { id: "training", label: "Training" },

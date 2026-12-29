@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Download, Github, GraduationCap, Linkedin, Mail, Trophy } from "lucide-react";
+import { Download, Github, Linkedin, Mail } from "lucide-react";
 import { affiliations, personalInfo } from "../data/portfolio-data.js";
 
 const ease = [0.22, 1, 0.36, 1];
@@ -41,25 +41,6 @@ function RotatingPhrase({ phrases }) {
   );
 }
 
-function Badge({ icon: Icon, title, detail, delay, className }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.85 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.6, delay, ease }}
-      className={`absolute z-20 flex items-center gap-3 rounded-2xl bg-white py-3 pl-3 pr-5 text-[#0d1836] shadow-[0_24px_48px_-16px_rgb(6_14_48/0.6)] ${className}`}
-    >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-coral text-white">
-        <Icon className="h-5 w-5" aria-hidden="true" />
-      </span>
-      <span className="leading-tight">
-        <span className="block font-display font-extrabold">{title}</span>
-        <span className="block text-sm text-[#4a5578]">{detail}</span>
-      </span>
-    </motion.div>
-  );
-}
-
 function AffiliationStrip() {
   const row = (hidden) => (
     <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
@@ -85,6 +66,8 @@ function AffiliationStrip() {
 }
 
 export default function HeroSection() {
+  const lastSpace = personalInfo.name.lastIndexOf(" ");
+
   return (
     <section id="home" className="on-color relative overflow-hidden bg-cobalt text-white">
       {/* Rings centred behind the portrait */}
@@ -102,9 +85,11 @@ export default function HeroSection() {
         <div className="relative z-10 lg:self-center lg:py-12">
           <motion.h1
             {...rise(0.05)}
-            className="text-[clamp(2.75rem,7.2vw,6rem)] font-black leading-[0.95] tracking-[-0.035em]"
+            style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+            className="text-[min(12.2vw,6.2rem)] font-normal leading-[0.98] tracking-[-0.045em] lg:text-[min(7.65vw,6.2rem)]"
           >
-            {personalInfo.name}
+            {personalInfo.name.slice(0, lastSpace)}{" "}
+            <em className="block">{personalInfo.name.slice(lastSpace + 1)}</em>
           </motion.h1>
 
           <motion.div {...rise(0.18)} className="mt-7 text-balance font-display text-xl font-bold leading-snug sm:text-[1.75rem]">
@@ -119,6 +104,10 @@ export default function HeroSection() {
           <motion.p {...rise(0.3)} className="mt-6 max-w-lg text-lg leading-relaxed text-white/90">
             {personalInfo.intro}
           </motion.p>
+
+          <motion.a {...rise(0.36)} href="#research" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold underline decoration-white/50 underline-offset-4 hover:decoration-white">
+            Explore my thesis on NirvorAI <span aria-hidden="true">&darr;</span>
+          </motion.a>
 
           <motion.div {...rise(0.42)} className="mt-9 flex flex-wrap items-center gap-2.5 sm:gap-3">
             <a
@@ -174,20 +163,6 @@ export default function HeroSection() {
             src={personalInfo.profileImage}
             alt={personalInfo.profileImageAlt}
             className="absolute inset-x-0 bottom-0 z-10 mx-auto h-[96%] w-auto max-w-none lg:h-[90%]"
-          />
-          <Badge
-            icon={Trophy}
-            title="2nd Runner-Up"
-            detail="Responsible AI Summit 2026"
-            delay={0.9}
-            className="bottom-[34%] left-0 hidden sm:flex lg:-left-10"
-          />
-          <Badge
-            icon={GraduationCap}
-            title="BSc, Software Engineering"
-            detail="University of Dhaka"
-            delay={1.05}
-            className="bottom-6 right-0 max-sm:inset-x-0 max-sm:mx-auto max-sm:w-max lg:-right-4"
           />
         </div>
       </div>

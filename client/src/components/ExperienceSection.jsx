@@ -53,9 +53,19 @@ export default function ExperienceSection() {
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <article className="rounded-3xl bg-white/[0.07] p-6 transition-colors hover:bg-white/[0.11] sm:p-7">
-                    <p className={cn("text-sm font-semibold", item.current ? "text-[#ff9d88]" : "text-cobalt-soft")}>
-                      {item.duration}
-                    </p>
+                    <div className="mb-3 flex flex-wrap-reverse items-center justify-between gap-3">
+                      <p className={cn("text-sm font-semibold", item.current ? "text-[#ff9d88]" : "text-cobalt-soft")}>
+                        {item.duration}
+                      </p>
+                      {item.logo && (
+                        <img
+                          src={item.logo}
+                          alt=""
+                          loading="lazy"
+                          className="h-12 w-auto min-w-12 max-w-[9rem] rounded-xl bg-white p-1.5 object-contain"
+                        />
+                      )}
+                    </div>
                     <h3 className="mt-1.5 text-xl font-extrabold leading-snug sm:text-2xl">{item.role}</h3>
                     <p className="mt-1 font-medium text-cobalt-soft">{item.company}</p>
                     <p className="mt-3 max-w-[65ch] leading-relaxed text-white/85">{item.description}</p>

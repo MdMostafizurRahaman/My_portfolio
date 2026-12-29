@@ -1,5 +1,6 @@
 import Navbar from "../components/Navbar.jsx";
 import HeroSection from "../components/HeroSection.jsx";
+import ResearchSection from "../components/ResearchSection.jsx";
 import AboutSection from "../components/AboutSection.jsx";
 import ExperienceSection from "../components/ExperienceSection.jsx";
 import ProjectsSection from "../components/ProjectsSection.jsx";
@@ -16,6 +17,7 @@ export default function Home() {
       <main>
         <HeroSection />
         <AboutSection />
+        <ResearchSection />
         <ExperienceSection />
         <ProjectsSection />
         <TrainingSection />
